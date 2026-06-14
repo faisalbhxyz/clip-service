@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  clip-service:
+    build: .
+    container_name: clip-service
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      - CLIP_API_KEY=${CLIP_API_KEY}
+    volumes:
+      # Model cache — rebuild করলেও re-download হবে না
+      - clip-model-cache:/root/.cache/huggingface
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  clip-model-cache:
